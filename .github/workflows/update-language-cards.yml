@@ -1,0 +1,40 @@
+name: Update language cards
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Card in Spanish
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: top-langs
+          options: username=tomas26j&theme=dark&layout=compact&locale=es
+          path: profile/top-langs.es.svg
+          fail_on_error: "true"
+
+      - name: Card in English
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: top-langs
+          options: username=tomas26j&theme=dark&layout=compact
+          path: profile/top-langs.en.svg
+          fail_on_error: "true"
+
+      - name: Commit if something changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile
+          git diff --cached --quiet && exit 0
+          git commit -m "Update language cards"
+          git push
